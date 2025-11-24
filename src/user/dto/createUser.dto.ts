@@ -28,6 +28,10 @@ export class CreateUserDto {
   address: string;
 
   @IsString()
+  @IsNotEmpty()
+  City: string;
+
+  @IsString()
   @IsOptional()
   postalCode?: string;
 }
