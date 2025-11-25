@@ -20,14 +20,20 @@ export class UserService {
 
 
   async create(createUserDto: CreateUserDto) {
-    const { email, password } = createUserDto;
+
+    console.log('CreateUserDto:', createUserDto); 
+
+    const {email, password}= createUserDto;
 
     const existingUser = await this.userRepository.findOne({
       where: { email },
     });
+
+
     if (existingUser) {
-      throw new BadRequestException('Email already exists');
+      throw new BadRequestException('User already exists');
     }
+
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -36,8 +42,13 @@ export class UserService {
       password: hashedPassword,
     });
 
-    return await this.userRepository.save(user);
+    const newUser = await this.userRepository.save(user);
+
+    return newUser;
   }
+
+
+
 
   async findAll() {
     return this.userRepository.find();
