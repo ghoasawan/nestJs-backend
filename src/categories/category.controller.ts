@@ -25,7 +25,6 @@ export class CategoriesController {
         return this.categoriesService.create(dto);
     }
 
-    
     @Put(":slug")
     update(@Param("slug") slug: string, @Body() dto: UpdateCategoryDto): Promise<Category> {
         return this.categoriesService.update(slug, dto);
