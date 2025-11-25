@@ -1,55 +1,62 @@
-// import { Injectable, NotFoundException } from "@nestjs/common";
-// import { InjectRepository } from "@nestjs/typeorm";
-// import { Repository } from "typeorm";
-// import { Category } from "../entity/category.entity";
-// import { CreateCategoryDto } from "../dto/createCategory.dto";
-// import { UpdateCategoryDto } from "../dto/updateCategory.dto";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Category } from '../entity/category.entity';
+import { CreateCategoryDto } from '../dto/createCategory.dto';
+import { UpdateCategoryDto } from '../dto/updateCategory.dto';
 
+@Injectable()
+export class CategoriesService {
+  constructor(
+    @InjectRepository(Category)
+    private readonly categoryRepository: Repository<Category>,
+  ) {}
 
+  //find All method
+  async findAll(): Promise<Category[]> {
+    return this.categoryRepository.find();
+  }
 
-// @Injectable()
-// export class CategoriesService {
-//     constructor(
-//         @InjectRepository(Category)
-//         private readonly categoryRepository: Repository<Category>,
-//     ) { }
+  //find category
+  async findOne(slug: string): Promise<Category> {
+    const category = await this.categoryRepository.findOne({ where: { slug } });
 
-//     async findAll(): Promise<Category[]> {
-//         return this.categoryRepository.find({ relations: ["products"] });
-//     }
+    if (!category) throw new NotFoundException('Category not found');
+    return category;
+  }
 
-//     async findOne(id: string): Promise<Category> {
-//         const category = await this.categoryRepository.findOne({ where: { id } });
-//         if (!category) throw new NotFoundException("Category not found");
-//         return category;
-//     }
+  //create Category
+  async create(dto: CreateCategoryDto): Promise<Category> {
+    const existingCategory = await this.categoryRepository.findOne({
+      where: { slug: dto.slug },
+    });
 
+    if (existingCategory) {
+      throw new ConflictException('Category already exists');
+    }
 
+    const category = this.categoryRepository.create(dto);
+    return this.categoryRepository.save(category);
+  }
 
-//     async create(dto: CreateCategoryDto) {
-//         const existingCategory = await this.categoryRepository.findOne({ where: { slug: dto.slug } });
+  //update category
+  async update(id: string, dto: UpdateCategoryDto): Promise<Category> {
+    const category = await this.findOne(id);
+    if (!category) throw new NotFoundException("Category doesn't exist");
 
-//         if (existingCategory) {
-//             throw new Error("Category already exists");
-//         }
+    Object.assign(category, dto);
+    return this.categoryRepository.save(category);
+  }
 
-//         const category = this.categoryRepository.create(dto);
-//         const newCategory =this.categoryRepository.save(category);
+  //delete category
+  async remove(id: string): Promise<void> {
+    const category = await this.findOne(id);
+    throw new NotFoundException("Category doesn't exist");
 
-//         return {
-//             category:{category},
-//             message:"Category created Successfully"
-//         };
-//     }
-
-//     async update(id: string, dto: UpdateCategoryDto): Promise<Category> {
-//         const category = await this.findOne(id);
-//         Object.assign(category, dto);
-//         return this.categoryRepository.save(category);
-//     }
-
-//     async remove(id: string): Promise<void> {
-//         const category = await this.findOne(id);
-//         await this.categoryRepository.remove(category);
-//     }
-// }
+    await this.categoryRepository.remove(category);
+  }
+}

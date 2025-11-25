@@ -1,37 +1,32 @@
-// import {
-//   Entity,
-//   PrimaryGeneratedColumn,
-//   Column,
-//   ManyToOne,
-//   CreateDateColumn,
-//   JoinColumn,
-// } from "typeorm";
-// import { Product } from "src/products/entity/product.entity";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  JoinColumn,
+  UpdateDateColumn,
+} from "typeorm";
+import { Product } from "src/products/entity/product.entity";
 
-// @Entity({ name: "images" })
-// export class Image {
-//   @PrimaryGeneratedColumn("uuid")
-//   id: string;
+@Entity({ name: "images" })
+export class productImage {
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
-//   @Column()
-//   url: string;
+  @Column()
+  url: string;
 
-//   @Column({ nullable: true })
-//   alt: string;
+  @ManyToOne(() => Product, (product) => product.images, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "productId" })
+  product:Product
 
-//   @Column({ default: false })
-//   isPrimary: boolean;
+  @Column()
+  productId: string;
 
-//   @Column({ type: "int", default: 0 })
-//   position: number;
+  @CreateDateColumn()
+  createdAt: Date;
 
-//   @ManyToOne(() => Product, (product) => product.images, { onDelete: "CASCADE" })
-//   @JoinColumn({ name: "productId" })
-//   product: Product;
-
-//   @Column()
-//   productId: string;
-
-//   @CreateDateColumn()
-//   createdAt: Date;
-// }
+  @UpdateDateColumn()
+  updatedAt:Date
+}

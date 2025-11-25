@@ -1,60 +1,57 @@
-// import {
-//   Entity,
-//   PrimaryGeneratedColumn,
-//   Column,
-//   CreateDateColumn,
-//   UpdateDateColumn,
-//   ManyToOne,
-//   OneToMany,
-//   JoinColumn,
-// } from "typeorm";
-// import { Category } from "src/categories/entity/category.entity";
-// import { Image } from "src/productImage/entity/productImage.entity";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+} from 'typeorm';
+import { Category } from 'src/categories/entity/category.entity';
+import { productImage } from 'src/productImage/entity/productImage.entity';
 
+@Entity({ name: 'products' })
+export class Product {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
+  @Column()
+  title: string;
 
-// @Entity({ name: "products" })
-// export class Product {
-//   @PrimaryGeneratedColumn("uuid")
-//   id: string;
+  @Column({ unique: true })
+  slug: string;
 
-//   @Column()
-//   title: string;
+  @Column({ type: 'text' })
+  description: string;
 
-//   @Column({ unique: true })
-//   slug: string;
+  @Column({ type: 'int' })
+  price: number;
 
-//   @Column({ type: "text" })
-//   description: string;
+  @Column({ type: 'int' })
+  discountPrice: number | null;
 
-//   @Column({ type: "decimal", precision: 10, scale: 2 })
-//   price: number;
+  @Column({ type: 'int' })
+  stock: number;
 
-//   @Column({ type: "decimal", precision: 10, scale: 2, nullable: true })
-//   discountPrice: number | null;
+  @Column({ default: true })
+  isActive: boolean;
 
-//   @Column({ unique: true })
-//   sku: string;
+  @ManyToOne(() => Category, (category) => category.products, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'categoryId' })
+  category: Category;
 
-//   @Column({ type: "int" })
-//   stock: number;
+  @Column({ nullable: true })
+  categoryId: string;
 
-//   @Column({ default: true })
-//   isActive: boolean;
+  @OneToMany(() => productImage, (image) => image.product, { cascade: true })
+  images: productImage[];
 
-//   @ManyToOne(() => Category, (category) => category.products, { onDelete: "SET NULL" })
-//   @JoinColumn({ name: "categoryId" })
-//   category: Category;
+  @CreateDateColumn()
+  createdAt: Date;
 
-//   @Column({ nullable: true })
-//   categoryId: string;
-
-//   @OneToMany(() => Image, (image) => image.product, { cascade: true })
-//   images: Image[];
-
-//   @CreateDateColumn()
-//   createdAt: Date;
-
-//   @UpdateDateColumn()
-//   updatedAt: Date;
-// }
+  @UpdateDateColumn()
+  updatedAt: Date;
+}
