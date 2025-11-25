@@ -20,7 +20,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    // This will be available as req.user
     if (!payload) {
       throw new UnauthorizedException();
     }
