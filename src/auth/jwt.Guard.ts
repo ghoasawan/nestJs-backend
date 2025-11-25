@@ -11,7 +11,7 @@ export class JwtAuthGuard extends AuthGuard("jwt") {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const result = super.canActivate(context);
     if (result instanceof Observable) {
-      return lastValueFrom(result); // Convert Observable to Promise
+      return lastValueFrom(result); 
     }
     return result;
   }

@@ -33,5 +33,5 @@ export class CreateUserDto {
 
   @IsString()
   @IsOptional()
-  postalCode?: string;
+  postalCode: string;
 }

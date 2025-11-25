@@ -11,6 +11,8 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() userDto: RegisterUserDto) {
+
+    console.log("userDto",userDto)
     return this.authService.register(userDto);
   }
 
