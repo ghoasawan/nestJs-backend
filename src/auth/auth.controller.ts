@@ -1,18 +1,22 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthService } from './providers/auth.service';
+import { RegisterUserDto } from './dto/registerUser.dto';
+import { LoginUserDto } from './dto/login.dto';
+
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post('register')
-  async register(@Body() body: { username: string; password: string }) {
-    return this.authService.register(body.username, body.password);
+  async register(@Body() userDto: RegisterUserDto) {
+    return this.authService.register(userDto);
   }
 
-  @Post('login')
-  async login(@Body() body: { username: string; password: string }) {
-    return this.authService.login(body.username, body.password);
+  @Post('signIn')
+  async signIn(@Body() credentials: LoginUserDto, @Res({ passthrough: true }) response: Response) {
+    return this.authService.signIn(credentials, response);
   }
 
   @Get('profile/:id')
