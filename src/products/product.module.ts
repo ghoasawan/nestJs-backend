@@ -1,26 +1,18 @@
 
-<<<<<<< HEAD
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from './entity/product.entity';
+import { CloudinaryModule } from 'src/cloudinary/cloudinary.module';
+import { MulterModule } from '@nestjs/platform-express';
+import { multerConfig } from 'src/config/multer.config';
+import { ProductController } from './product.controller';
+import { ProductService } from './providers/product.services';
+
 
 
 @Module({
-  controllers: [],
-  providers: [],
-  imports: [TypeOrmModule.forFeature([Product])],
+  controllers: [ProductController],
+  providers: [ProductService],
+  imports: [TypeOrmModule.forFeature([Product]), CloudinaryModule, MulterModule.register(multerConfig)],
 })
-export class productModule {}
-=======
-// import { Module } from '@nestjs/common';
-// import { TypeOrmModule } from '@nestjs/typeorm';
-// import { Product } from './entity/product.entity';
-
-
-// @Module({
-//   controllers: [],
-//   providers: [],
-//   imports: [TypeOrmModule.forFeature([Product])],
-// })
-// export class productModule {}
->>>>>>> e99e4d8 (product categories features added)
+export class productModule { }
