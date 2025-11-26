@@ -1,54 +1,48 @@
+import { Cloudinary } from './../../node_modules/cloudinary-core/cloudinary-core.d';
 import {
   Controller,
   Get,
   Post,
-  Patch,
-  Delete,
   Param,
   Body,
-  ParseUUIDPipe,
-  HttpCode,
-  HttpStatus,
+  UseInterceptors,
+  UploadedFiles,
+  Query,
+  ParseIntPipe,
 } from "@nestjs/common";
 import { ProductService } from "./providers/product.services";
 import { CreateProductDto } from "./dto/createProduct.dto";
-import { UpdateProductDto } from "./dto/updateProduct.dto";
+import { FilesInterceptor } from "@nestjs/platform-express";
+import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 
 
 @Controller("products")
 export class ProductController {
-  constructor(private readonly productService: ProductService) {}
+  constructor(private readonly productService: ProductService,
+    private readonly cloudinaryService: CloudinaryService
+  ) { }
 
-  @Post()
-  async create(@Body() dto: CreateProductDto) {
-    return this.productService.create(dto);
+
+
+  @Post("create")
+  @UseInterceptors(FilesInterceptor("images"))
+  async create(@Body() dto: CreateProductDto, @UploadedFiles() files: Array<Express.Multer.File>) {
+    const results = await this.cloudinaryService.uploadMultiple(files);
+    const imageUrls = results.map((r) => r.secure_url);
+    return this.productService.create(dto, imageUrls);
   }
 
 
-  @Get()
-  async findAll() {
+  @Get("all")
+  async findAll(@Query('page') page: ParseIntPipe, @Query('limit') limit: ParseIntPipe) {
     return this.productService.findAll();
   }
 
 
-  @Get(":id")
-  async findOne(@Param("id", new ParseUUIDPipe()) id: string) {
-    return this.productService.findOne(id);
+  @Get(":slug")
+  async findOne(@Param("slug") slug: string) {
+    return this.productService.findOne(slug);
   }
 
 
-//   @Patch(":id")
-//   async update(
-//     @Param("id", new ParseUUIDPipe()) id: string,
-//     @Body() dto: UpdateProductDto
-//   ) {
-//     return this.productService.update(id, dto);
-//   }
-
-
-//   @Delete(":id")
-//   @HttpCode(HttpStatus.NO_CONTENT)
-//   async delete(@Param("id", new ParseUUIDPipe()) id: string) {
-//     return this.productService.delete(id);
-//   }
 }

@@ -7,6 +7,7 @@ import {
   IsBoolean,
   IsInt,
 } from "class-validator";
+import { Type } from "class-transformer";
 
 export class CreateProductDto {
   @IsString()
@@ -21,17 +22,16 @@ export class CreateProductDto {
   @IsNotEmpty()
   description: string;
 
+  @Type(()=> Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   price: number;
 
+   @Type(()=> Number)
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   discountPrice?: number;
 
-  @IsString()
-  @IsNotEmpty()
-  sku: string;
-
+   @Type(()=> Number)
   @IsInt()
   stock: number;
 
@@ -42,7 +42,4 @@ export class CreateProductDto {
   @IsOptional()
   @IsUUID()
   categoryId?: string;
-
-  @IsOptional()
-  images?: string[];
 }

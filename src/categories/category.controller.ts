@@ -3,11 +3,14 @@ import { Category } from "./entity/category.entity";
 import { CategoriesService } from "./providers/category.service";
 import { CreateCategoryDto } from "./dto/createCategory.dto";
 import { UpdateCategoryDto } from "./dto/updateCategory.dto";
+import { UseGuards } from "@nestjs/common";
+import { JwtAuthGuard } from "src/auth/jwt.Guard";
 
 @Controller("categories")
 export class CategoriesController {
     constructor(private readonly categoriesService: CategoriesService) { }
 
+    @UseGuards(JwtAuthGuard)
     @Get()
     getAll(): Promise<Category[]> {
         return this.categoriesService.findAll();

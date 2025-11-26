@@ -29,16 +29,16 @@ export class AuthService {
       throw new ConflictException("User Already exists")
     }
 
-    // const hashedPassword = await bcrypt.hash(password, 10)
+    const hashedPassword = await bcrypt.hash(password, 10)
 
-    // const user = this.userRepository.create({
-    //   ...userDto,
-    //   password: hashedPassword,
-    // });
+    const user = this.userRepository.create({
+      ...userDto,
+      password: hashedPassword,
+    });
 
-    // const newUser = await this.userRepository.save(user);
+    const newUser = await this.userRepository.save(user);
 
-    // return newUser;
+    return newUser;
 
   }
 

@@ -9,6 +9,8 @@ import { lastValueFrom, Observable } from "rxjs";
 @Injectable()
 export class JwtAuthGuard extends AuthGuard("jwt") {
   async canActivate(context: ExecutionContext): Promise<boolean> {
+
+    console.log("context", context.switchToHttp().getRequest())
     const result = super.canActivate(context);
     if (result instanceof Observable) {
       return lastValueFrom(result); 
